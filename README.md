@@ -1,6 +1,9 @@
 # Beam Vibration Modes
 
-![tests](https://github.com/dr-davismunene/beam-vibration-modes/actions/workflows/tests.yml/badge.svg)
+[![tests](https://github.com/dr-davismunene/beam-vibration-modes/actions/workflows/tests.yml/badge.svg)](https://github.com/dr-davismunene/beam-vibration-modes/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Code style: ruff](https://img.shields.io/badge/lint-ruff-informational)
 
 Natural frequencies and mode shapes of Euler–Bernoulli beams by finite differences, checked against closed-form solutions.
 
@@ -27,12 +30,20 @@ This gives a matrix eigenvalue problem for `ω²`.
 | Mode shapes | Mode *n* has *n − 1* interior nodes; simply supported modes are orthogonal |
 | Scaling | Halving the length multiplies the frequency by 4 (`f ∝ 1/L²`) |
 
+## Installation
+
+```bash
+git clone https://github.com/dr-davismunene/beam-vibration-modes.git
+cd beam-vibration-modes
+pip install -e ".[dev]"      # package plus test and plotting tools
+```
+
 ## Run it
 
 ```bash
-pip install -r requirements.txt
-pytest -q
-PYTHONPATH=src python examples/demo.py     # regenerate docs/beam_demo.png
+pytest -q                     # run the test suite
+ruff check .                  # lint
+python examples/demo.py       # regenerate the figure in docs/
 ```
 
 ## Example
@@ -44,6 +55,27 @@ steel = Beam.rectangular(length=1.0, width=0.05, height=0.01, youngs_modulus=200
 f, x, shapes = modes(steel, support="cantilever", n_elements=200, n_modes=3)
 print(f, exact_frequencies(steel, "cantilever", 3))
 ```
+
+## Project structure
+
+```
+beam-vibration-modes/
+├── src/beammodes/beam.py   finite-difference operator, eigen-solver, exact frequencies
+├── tests/test_beam.py      accuracy, convergence, boundary, node-count and scaling checks
+├── examples/demo.py        regenerates docs/beam_demo.png
+├── docs/beam_demo.png
+└── .github/workflows/      runs lint and tests on every push
+```
+
+## Scope and limitations
+
+- Uniform Euler–Bernoulli beams: shear deformation and rotary inertia (Timoshenko effects) are neglected, so high modes of thick beams are overestimated.
+- Simply supported and cantilever supports only; no damping or forced response.
+- Dense eigen-solver; very fine grids would need a sparse solver.
+
+## Citation
+
+If this code helps your work, please cite it using the metadata in [`CITATION.cff`](CITATION.cff), or use GitHub's **Cite this repository** button.
 
 ## Author
 
